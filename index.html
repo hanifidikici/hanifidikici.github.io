@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mühendislik Çalışma Notları</title>
+<meta name="description" content="ANSYS APDL, mesh, sonlu elemanlar ve mühendislik matematiği için sıfırdan, etkileşimli Türkçe çalışma siteleri.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f1,#0f1217);--grid:light-dark(rgba(40,80,140,.07),rgba(140,170,220,.06));--ink:light-dark(#12161f,#e8eaf0);--mut:light-dark(#5b6170,#9aa1b2);--line:light-dark(#d9dbe2,#283040);--card:light-dark(#ffffff,#161b24);--acc:light-dark(#0b4f8a,#7cb6ff);--red:light-dark(#b3261e,#ff7a70)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:17px/1.6 Literata,Georgia,serif;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(4vw,16px)}
+header.hero{padding:clamp(40px,7vw,88px) 0 clamp(24px,4vw,40px)}
+.eyebrow{font:600 12px/1 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin:0 0 18px}
+h1{font-size:clamp(36px,6vw,64px);line-height:1.02;letter-spacing:-.025em;margin:0 0 18px;max-width:16ch;text-wrap:balance}
+.lead{font-size:clamp(17px,1.6vw,20px);color:var(--mut);max-width:62ch;margin:0}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin:26px 0 0;padding:0;list-style:none}
+.stats li{font:600 13px/1.3 "JetBrains Mono",monospace;color:var(--mut)}
+.stats b{display:block;font:700 28px/1.1 Literata,serif;color:var(--ink)}
+section{padding:18px 0 34px}
+h2{display:flex;align-items:baseline;gap:12px;font-size:clamp(22px,2.6vw,28px);margin:0 0 16px;letter-spacing:-.01em}
+h2 .n{font:600 13px "JetBrains Mono",monospace;color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
+.card{position:relative;display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 20px 18px;color:inherit;text-decoration:none;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
+.card:hover,.card:focus-visible{transform:translateY(-2px);border-color:var(--acc);box-shadow:0 10px 28px -16px rgba(11,79,138,.45);outline:none}
+.card svg.ic{width:100%;height:96px;color:var(--ink);opacity:.85}
+.card h3{font-size:21px;line-height:1.2;margin:4px 0 0}
+.card p{margin:0;color:var(--mut);font-size:15.5px;line-height:1.55}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.tags span{font:500 11.5px/1 "JetBrains Mono",monospace;padding:5px 8px;border:1px solid var(--line);border-radius:999px;color:var(--mut)}
+.go{font:600 13px "JetBrains Mono",monospace;color:var(--acc)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:6px}
+.how div{border-left:3px solid var(--acc);padding:4px 0 4px 14px}
+.how b{display:block;font-size:16px}
+.how span{color:var(--mut);font-size:15px}
+</style>
+
+<style id="mhd-brand">
+.mhd-top,.mhd-foot{box-sizing:border-box;margin:0;font:500 13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.01em;background:#121722;color:#e9edf5;-webkit-font-smoothing:antialiased}
+.mhd-top *,.mhd-foot *{box-sizing:border-box}
+.mhd-top{position:relative;z-index:2147483000;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:38px;padding:6px max(4vw,14px);border-bottom:1px solid #2a3142}
+.mhd-top a,.mhd-foot a{color:inherit;text-decoration:none}
+.mhd-top a:hover,.mhd-foot a:hover{text-decoration:underline;text-underline-offset:3px}
+.mhd-top .mhd-hub{display:inline-flex;align-items:center;gap:8px;color:#aab3c5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mhd-top .mhd-hub svg{flex:none}
+.mhd-top .mhd-name{font-weight:650;color:#fff;white-space:nowrap}
+.mhd-foot{position:relative;z-index:2;padding:22px max(4vw,14px);border-top:1px solid #2a3142;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px}
+.mhd-foot .mhd-name{font-weight:650;color:#fff}
+.mhd-foot .mhd-mut{color:#aab3c5}
+@media print{.mhd-top,.mhd-foot{background:none;color:#000;border-color:#999}.mhd-top .mhd-name,.mhd-foot .mhd-name{color:#000}}
+</style>
+</head>
+<body><div class="mhd-top"><a class="mhd-hub" href="https://hanifidikici.github.io/"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3.2h-4l-.4 2.7a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span>Mühendislik Çalışma Notları</span></a><span class="mhd-name">Muhammet Hanifi Dikici</span></div>
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">Makine mühendisliği · etkileşimli notlar</p>
+  <h1>Mühendislik çalışma notları</h1>
+  <p class="lead">ANSYS APDL, mesh, sonlu elemanlar ve mühendislik matematiğini sıfırdan anlatan Türkçe çalışma siteleri. Her sayfada adım adım çözümler, tarayıcıda çalışan etkileşimli çizimler ve kendini sınayabileceğin sorular var.</p>
+  <ul class="stats">
+    <li><b>5</b>çalışma sitesi</li>
+    <li><b>3</b>konu alanı</li>
+    <li><b>Ücretsiz</b>kurulum gerektirmez</li>
+  </ul>
+</div></header>
+
+<main class="wrap">
+<section aria-labelledby="s1">
+  <h2 id="s1"><span class="n">01</span>ANSYS ve APDL</h2>
+  <div class="grid">
+    <a class="card" href="https://hanifidikici.github.io/apdl-2d-cizim/">
+      <svg class="ic" viewBox="0 0 300 96" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 14h40v28h40V14h40v68h-40V54H60v28H20z"/><circle cx="210" cy="48" r="34"/><circle cx="210" cy="48" r="12"/><circle cx="210" cy="22" r="4"/><circle cx="236" cy="48" r="4"/><circle cx="210" cy="74" r="4"/><circle cx="184" cy="48" r="4"/><path d="M262 20v56" stroke-dasharray="6 4 1 4" opacity=".6"/></svg>
+      <h3>APDL 2D Çizim Rehberi</h3>
+      <p>APDL'in mantığı, temel komutlar ve üç örnek parçanın (H plaka, flanş, makara) hem komutla hem menüden adım adım çizimi.</p>
+      <div class="tags"><span>2D geometri</span><span>boolean</span><span>script</span></div>
+      <span class="go">Aç →</span>
+    </a>
+    <a class="card" href="https://hanifidikici.github.io/ansys-mesh-rehberi/">
+      <svg class="ic" viewBox="0 0 300 96" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="10" y="10" width="280" height="76"/><circle cx="150" cy="48" r="18"/><path d="M10 48h114M176 48h114M150 10v20M150 66v20M10 29h280M10 67h280M45 10v76M80 10v76M115 10v24M115 62v24M185 10v24M185 62v24M220 10v76M255 10v76M124 34l8 6M168 34l-8 6M124 62l8-6M168 62l-8-6" opacity=".55"/></svg>
+      <h3>ANSYS Mesh Rehberi</h3>
+      <p>Mesh'in sonucu nasıl değiştirdiği, eleman tipleri, kalite ölçütleri ve yakınsama. Delikli levha gibi gerçek modellerden alınmış sayısal örneklerle.</p>
+      <div class="tags"><span>mesh kalitesi</span><span>yakınsama</span><span>Workbench</span></div>
+      <span class="go">Aç →</span>
+    </a>
+  </div>
+</section>
+
+<section aria-labelledby="s2">
+  <h2 id="s2"><span class="n">02</span>Sonlu elemanlar</h2>
+  <div class="grid">
+    <a class="card" href="https://hanifidikici.github.io/sonlu-elemanlar/">
+      <svg class="ic" viewBox="0 0 300 96" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 14v68"/><path d="M4 20l6-6M4 32l6-6M4 44l6-6M4 56l6-6M4 68l6-6M4 80l6-6" opacity=".6"/><path d="M10 48h20l6-10 8 20 8-20 8 20 8-20 6 10h20"/><rect x="98" y="36" width="24" height="24"/><path d="M122 48h20l6-10 8 20 8-20 8 20 8-20 6 10h20"/><rect x="210" y="36" width="24" height="24"/><path d="M234 48h40" /><path d="M262 40l12 8-12 8"/></svg>
+      <h3>Sonlu Elemanlar Çalışma Defteri</h3>
+      <p>Yöntemin temelleri ve direkt formülasyon: eleman denklemleri, montaj, sınır şartları, çözümlü plaka örneği, yakınsama deneyi ve test.</p>
+      <div class="tags"><span>direkt formülasyon</span><span>montaj</span><span>yakınsama</span></div>
+      <span class="go">Aç →</span>
+    </a>
+  </div>
+</section>
+
+<section aria-labelledby="s3">
+  <h2 id="s3"><span class="n">03</span>Mühendislik matematiği</h2>
+  <div class="grid">
+    <a class="card" href="https://hanifidikici.github.io/muhendislik-matematigi-1/">
+      <svg class="ic" viewBox="0 0 300 96" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M30 84V14M30 84h90M30 84l-22 12" opacity=".5"/><path d="M30 84l70-56" stroke-width="2.2"/><path d="M92 26l8 2-4 7"/><path d="M30 84l40 4" stroke-width="2.2"/><path d="M160 70c20-50 60-50 80-20s40 30 50-10"/><path d="M200 40l20-14M200 40l-6-22" stroke-width="2"/><circle cx="200" cy="40" r="3"/></svg>
+      <h3>Mühendislik Matematiği I</h3>
+      <p>Vektör analizi sıfırdan: vektör cebiri, doğru ve düzlem, uzay eğrileri, gradyan–diverjans–rotasyonel, katlı ve çizgi integralleri, integral teoremleri. Etkileşimli çizimler ve formül kâğıdı.</p>
+      <div class="tags"><span>16 ders</span><span>3B çizimler</span><span>formül kâğıdı</span></div>
+      <span class="go">Aç →</span>
+    </a>
+    <a class="card" href="https://hanifidikici.github.io/muhendislik-matematigi-sinav/">
+      <svg class="ic" viewBox="0 0 300 96" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="20" y="8" width="96" height="80" rx="3"/><path d="M34 26h56M34 40h66M34 54h48M34 68h60" opacity=".55"/><path d="M180 48m-34 0a34 22 0 1 0 68 0a34 22 0 1 0-68 0"/><path d="M146 48h68M180 26v44" opacity=".5"/><path d="M240 70l20-20 10 10 20-30" stroke-width="2"/></svg>
+      <h3>Mühendislik Matematiği I: Sınav Hazırlığı</h3>
+      <p>Tipik sınav soruları en basit hâliyle, adım adım; her konudan çözümlü benzer sorular, süreli deneme sınavları ve sınava götürülecek not kâğıdı.</p>
+      <div class="tags"><span>çözümlü sorular</span><span>deneme sınavı</span><span>not kâğıdı</span></div>
+      <span class="go">Aç →</span>
+    </a>
+  </div>
+</section>
+
+<section aria-labelledby="s4">
+  <h2 id="s4"><span class="n">04</span>Nasıl çalışmalı?</h2>
+  <div class="how">
+    <div><b>Sırayla ilerle</b><span>Her site sıfırdan başlar; konular bir öncekinin üzerine kurulur.</span></div>
+    <div><b>Kurcala</b><span>Çizimler ve simülatörler tarayıcıda çalışır; değerleri değiştirip sonucu hemen gör.</span></div>
+    <div><b>Kendini sına</b><span>Testler ve alıştırmalar ilerlemeni bu tarayıcıda saklar, kaldığın yerden devam edersin.</span></div>
+  </div>
+</section>
+</main>
+<div class="mhd-foot"><span><span class="mhd-name">Muhammet Hanifi Dikici</span> <span class="mhd-mut">· Mühendislik Çalışma Notları</span></span><span class="mhd-mut"><a href="https://hanifidikici.github.io/">Tüm konular</a> · © 2026</span></div></body>
+</html>
